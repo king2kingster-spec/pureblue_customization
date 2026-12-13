@@ -60,12 +60,12 @@ def create_customer(data):
         customer = frappe.get_doc({
             "doctype": "Customer",
             "customer_name": data["customer_name"],
-            "customer_group": data.get("customer_group") or "All Customer Groups",
+            "customer_group": data.get("customer_group") or frappe.db.get_value("Customer Group", {"is_group": 0}, "name"),
             "customer_type": data.get("customer_type") or "Individual",
             "gstin": data.get("tax_id"),
             "tax_id": data.get("tax_id"),
             "website": data.get("website"),
-            "custom_licence_no": data.get("licence_no"),
+            "custom_license_no": data.get("licence_no"),
             "custom_license_expiry_date": frappe.utils.getdate(data.get("licence_expiry"))
         })
 
@@ -224,7 +224,7 @@ def check_duplicates(data):
     # Check Licence Number
     licence_no = data.get("licence_no", "").strip()
     if licence_no:
-        if frappe.db.exists("Customer", {"custom_licence_no": licence_no}):
+        if frappe.db.exists("Customer", {"custom_license_no": licence_no}):
             return {
                 "valid": False,
                 "message": f"Licence Number '{licence_no}' is already registered.",
@@ -424,7 +424,7 @@ def attach_file_to_doc(doctype, docname, file_url):
 @frappe.whitelist(allow_guest=True)
 def get_customer_groups():
     """Return Customer Groups for guest"""
-    rows = frappe.db.sql("SELECT `name` FROM `tabCustomer Group` ORDER BY `name`", as_list=True)
+    rows = frappe.db.sql("SELECT `name` FROM `tabCustomer Group` WHERE `is_group` = 0 ORDER BY `name`", as_list=True)
     return [r[0] for r in rows]
 
 
