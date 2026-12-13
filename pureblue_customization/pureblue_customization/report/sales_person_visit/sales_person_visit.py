@@ -30,7 +30,7 @@ def get_data(filters):
 
     # Apply sales person filter only if selected
     if sales_person:
-        conditions += "WHERE custom_assigned_to_person = %(sales_person)s"
+        conditions += " AND custom_assigned_to_person = %(sales_person)s"
         values["sales_person"] = sales_person
 
     query = f"""
