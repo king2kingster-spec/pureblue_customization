@@ -11,7 +11,7 @@ def send_alerts_for_pending_coas():
         batches = frappe.get_all(
             "Batch",
             filters={
-                "status": "Active",
+                "disabled": 0,
                 "custom_is_coa_completed": 0,
                 "creation": ["between", (fifteen_days_ago, today)]
             },
@@ -19,7 +19,7 @@ def send_alerts_for_pending_coas():
         )
 
         if not batches:
-            return frappe.log_error("No pending COA batches found in last 15 days.", "Pending COA Log")
+            return
 
         # Fetch stock manager users excluding Administrator
         stock_managers = frappe.get_all(
