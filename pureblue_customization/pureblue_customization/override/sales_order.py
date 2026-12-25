@@ -10,33 +10,35 @@ def validate(self,method):
     if not self.customer:
         return
 
-    cust = frappe.get_doc("Customer", self.customer)
+    # Customer drug licences are a Meds requirement only
+    if self.company == "Pureblue Meds Private Limited":
+        cust = frappe.get_doc("Customer", self.customer)
 
-    missing = []
+        missing = []
 
-    if not cust.custom_drug_license:
-        missing.append("Drug License Type")
+        if not cust.custom_drug_license:
+            missing.append("Drug License Type")
 
-    if not cust.custom_license_no:
-        missing.append("License Number")
+        if not cust.custom_license_no:
+            missing.append("License Number")
 
-    if not cust.custom_license_expiry_date:
-        missing.append("License Expiry Date")
-    else:
-        if str(cust.custom_license_expiry_date) <= today():
-            missing.append("License Expired")
+        if not cust.custom_license_expiry_date:
+            missing.append("License Expiry Date")
+        else:
+            if str(cust.custom_license_expiry_date) <= today():
+                missing.append("License Expired")
 
-    # If something missing → Block save
-    if missing:
-        missing_list = "<br>".join([f"• {item}" for item in missing])
-        message = (
-            f"Customer <b>{self.customer}</b> has incomplete or expired license information:<br>"
-            f"{missing_list}<br>"
-            f"Please update the customer's license details before saving."
-        )
+        # If something missing → Block save
+        if missing:
+            missing_list = "<br>".join([f"• {item}" for item in missing])
+            message = (
+                f"Customer <b>{self.customer}</b> has incomplete or expired license information:<br>"
+                f"{missing_list}<br>"
+                f"Please update the customer's license details before saving."
+            )
 
-        frappe.throw(message, title="License Validation Error")
-    
+            frappe.throw(message, title="License Validation Error")
+
     low_stock_warning(self)
 
 
