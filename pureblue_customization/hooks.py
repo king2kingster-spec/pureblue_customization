@@ -136,6 +136,10 @@ permission_query_conditions = {
 # ---------------
 # Override standard doctype classes
 
+extend_doctype_class = {
+	"Sales Invoice": "pureblue_customization.pureblue_customization.override.sales_invoice.AutomotiveServiceInvoice",
+}
+
 # override_doctype_class = {
 # 	"ToDo": "custom_app.overrides.CustomToDo"
 # }
