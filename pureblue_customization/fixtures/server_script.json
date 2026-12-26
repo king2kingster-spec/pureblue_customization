@@ -34,7 +34,7 @@
   "rate_limit_count": 5,
   "rate_limit_seconds": 86400,
   "reference_doctype": "Sales Order",
-  "script": "customer = frappe.db.get_value(\"Customer\", doc.customer, \"custom_is_license_expired\")\r\n\r\nif customer:\r\n    frappe.throw(\"Cannot create Sales Order: Customer license is expired.\")",
+  "script": "# Customer drug licences are a Meds requirement only\r\nif doc.company == \"Pureblue Meds Private Limited\" and frappe.db.get_value(\"Customer\", doc.customer, \"custom_is_license_expired\"):\r\n    frappe.throw(\"Cannot create Sales Order: Customer license is expired.\")",
   "script_type": "DocType Event"
  }
 ]

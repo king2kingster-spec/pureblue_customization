@@ -2,6 +2,9 @@ frappe.ui.form.on("Sales Order", {
     refresh(frm) {
         if (!frm.doc.customer || frm.doc.docstatus >= 1) return;
 
+        // Customer drug licences are a Meds requirement only
+        if (frm.doc.company !== "Pureblue Meds Private Limited") return;
+
         frappe.db.get_doc("Customer", frm.doc.customer).then(cust => {
             let license_attachment = cust.custom_drug_license;
             let license_no = cust.custom_license_no;

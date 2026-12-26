@@ -3,6 +3,8 @@ from frappe.utils import today,getdate
 from datetime import timedelta
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 
+MEDS_COMPANY = "Pureblue Meds Private Limited"
+
 
 def validate(self,method):
     """Validate customer license details before saving the document"""
@@ -11,7 +13,7 @@ def validate(self,method):
         return
 
     # Customer drug licences are a Meds requirement only
-    if self.company == "Pureblue Meds Private Limited":
+    if self.company == MEDS_COMPANY:
         cust = frappe.get_doc("Customer", self.customer)
 
         missing = []
@@ -39,7 +41,9 @@ def validate(self,method):
 
             frappe.throw(message, title="License Validation Error")
 
-    low_stock_warning(self)
+        # Only Meds refuses orders above current stock. Automotive takes the order
+        # and makes the goods afterwards.
+        low_stock_warning(self)
 
 
 def on_submit(self, method):
